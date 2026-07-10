@@ -1,9 +1,13 @@
 # Python
-backend/.venv/
 __pycache__/
 *.pyc
+*.pyo
 
-# Environment
+# Virtual Environment
+.venv/
+backend/.venv/
+
+# Environment variables
 .env
 backend/.env
 
@@ -15,8 +19,6 @@ backend/.env
 
 # Database
 *.db
-*.sqlite3
 
-# OS
-.DS_Store
-Thumbs.db
+# Logs
+*.log
