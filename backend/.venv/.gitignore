@@ -1,9 +1,7 @@
 # Python
+backend/.venv/
 __pycache__/
-*.py[cod]
-
-# Virtual Environment
-.venv/
+*.pyc
 
 # Environment
 .env
@@ -15,5 +13,10 @@ backend/.env
 # Zip files
 *.zip
 
-# Uploads
-backend/app/uploads/
+# Database
+*.db
+*.sqlite3
+
+# OS
+.DS_Store
+Thumbs.db
