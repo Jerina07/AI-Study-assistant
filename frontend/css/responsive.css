@@ -1,0 +1,120 @@
+/* Responsive Styles overrides */
+
+@media (max-width: 991.98px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.show {
+    transform: translateX(0);
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+
+  .main-header {
+    padding: 0 1rem;
+  }
+
+  .chat-container {
+    height: calc(100vh - 70px - 2rem);
+  }
+
+  .chat-sidebar {
+    display: none; /* Hide sidebar chat logs on mobile for simple UI */
+  }
+}
+
+@media (max-width: 767.98px) {
+  .content-body {
+    padding: 1rem;
+  }
+
+  .main-header {
+    min-height: auto;
+    padding-block: 0.75rem;
+  }
+
+  .header-actions {
+    gap: 0.45rem;
+  }
+
+  .stat-widget {
+    padding: 1.25rem 1rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem;
+  }
+
+  .flashcard-scene {
+    height: 220px;
+  }
+
+  .flashcard-face {
+    padding: 1.25rem;
+  }
+
+  .header-search {
+    max-width: 180px;
+  }
+
+  .subject-list-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .subject-actions {
+    width: 100%;
+  }
+
+  .subject-actions .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .header-search {
+    display: none; /* Hide search input completely on extra small screens */
+  }
+
+  .stat-widget-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 1.25rem;
+  }
+
+  .badge-icon-wrap {
+    width: 60px;
+    height: 60px;
+    font-size: 1.75rem;
+  }
+}
+
+/* Sidebar Toggle Utility */
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 998;
+  display: none;
+}
+
+.sidebar-overlay.show {
+  display: block;
+}
+
+.sidebar-toggle-btn {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .sidebar-toggle-btn {
+    display: flex !important;
+  }
+}

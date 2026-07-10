@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>const t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-bs-theme',t);</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Planner - StudySphere AI</title>
+  <meta name="description" content="AI-powered study planner to create personalized daily and weekly schedules, manage tasks and track completion progress.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    .planner-form-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--card-shadow);
+      position: sticky;
+      top: 90px;
+    }
+
+    .plan-generate-btn {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      border: none;
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      width: 100%;
+      transition: all var(--transition-normal);
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+    }
+    .plan-generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(79, 70, 229, 0.45);
+    }
+
+    /* Weekly Calendar */
+    .week-calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.75rem;
+    }
+
+    .week-day-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1rem 0.75rem;
+      text-align: center;
+      transition: all var(--transition-normal);
+    }
+    .week-day-col.today {
+      border-color: var(--color-primary);
+      background: rgba(var(--color-primary-rgb), 0.04);
+    }
+
+    .week-day-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+    .week-day-num {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .week-day-col.today .week-day-num {
+      color: var(--color-primary);
+    }
+    .week-day-col.today .week-day-name {
+      color: var(--color-primary);
+    }
+    .week-event-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      margin: 0.3rem auto 0;
+    }
+
+    /* Progress ring */
+    .progress-ring-wrapper {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      margin: 0 auto;
+    }
+    .progress-ring-wrapper svg {
+      transform: rotate(-90deg);
+    }
+    .progress-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .progress-ring-center span {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .progress-ring-center small {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Task list item */
+    .task-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      margin-bottom: 0.6rem;
+      transition: all var(--transition-fast);
+    }
+    .task-list-item:hover {
+      border-color: rgba(var(--color-primary-rgb), 0.25);
+    }
+    .task-list-item.done .task-label {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-priority-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .priority-high { background: #EF4444; }
+    .priority-med  { background: #F59E0B; }
+    .priority-low  { background: #10B981; }
+
+    .subject-badge-pill {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 50px;
+      font-weight: 700;
+      background: rgba(var(--color-primary-rgb), 0.1);
+      color: var(--color-primary);
+    }
+
+    .task-add-input-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .task-add-input-group input {
+      flex-grow: 1;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-wrapper">
+
+    <!-- Sidebar Navigation -->
+    
+
+    <!-- Main Container -->
+    <main class="main-content">
+
+      <!-- Top Header -->
+      
+
+      <!-- Content Body -->
+      <div class="content-body animate-fade-in">
+
+        <div class="row g-4">
+
+          <!-- LEFT: Plan Generator Form -->
+          <div class="col-lg-4">
+            <div class="planner-form-card">
+              <h5 class="fw-bold mb-1">
+                <i class="fa-solid fa-wand-magic-sparkles me-2 text-primary"></i>AI Plan Generator
+              </h5>
+              <p class="text-muted small mb-4">Fill in your details and let AI build your study schedule.</p>
+
+              <form id="plannerSetupForm">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small">Subject</label>
+                  <select class="form-select" id="plannerSubject" required></select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small">Target Exam Date</label>
+                  <input type="date" class="form-control" id="plannerDate" required>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small">Available Study Hours / Day</label>
+                  <div class="d-flex align-items-center gap-3">
+                    <input type="range" class="form-range flex-grow-1" id="plannerHours" min="1" max="10" value="4" step="0.5">
+                    <span class="fw-bold text-primary" id="plannerHoursLabel">4h</span>
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label class="form-label fw-semibold small">Study Intensity</label>
+                  <div class="d-flex gap-2">
+                    <input type="radio" class="btn-check" name="intensity" id="intensityLight" value="light">
+                    <label class="btn btn-sm btn-outline-success flex-fill" for="intensityLight">Light</label>
+                    <input type="radio" class="btn-check" name="intensity" id="intensityMedium" value="medium" checked>
+                    <label class="btn btn-sm btn-outline-warning flex-fill" for="intensityMedium">Medium</label>
+                    <input type="radio" class="btn-check" name="intensity" id="intensityIntense" value="intense">
+                    <label class="btn btn-sm btn-outline-danger flex-fill" for="intensityIntense">Intense</label>
+                  </div>
+                </div>
+
+                <button type="submit" class="plan-generate-btn" id="generatePlanBtn">
+                  <i class="fa-solid fa-rocket me-2"></i>Generate Study Plan
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- RIGHT: Schedule + Tasks -->
+          <div class="col-lg-8 d-flex flex-column gap-4">
+
+            <!-- Weekly Mini-Calendar -->
+            <div class="glow-card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold m-0"><i class="fa-regular fa-calendar me-2 text-primary"></i>This Week</h5>
+                <span class="badge badge-primary-soft" id="weekRangeLabel">Loading...</span>
+              </div>
+              <div class="week-calendar" id="weekCalendar">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Task Progress -->
+            <div class="glow-card">
+              <div class="row align-items-center g-4">
+                <div class="col-md-4 text-center">
+                  <div class="progress-ring-wrapper">
+                    <svg width="110" height="110" viewBox="0 0 110 110">
+                      <circle cx="55" cy="55" r="46" fill="none" stroke="var(--border-color)" stroke-width="10"/>
+                      <circle cx="55" cy="55" r="46" fill="none" stroke="url(#ringGrad)" stroke-width="10"
+                        stroke-linecap="round" stroke-dasharray="289" id="progressRingCircle"
+                        stroke-dashoffset="202" style="transition: stroke-dashoffset 0.8s ease;"/>
+                      <defs>
+                        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#4F46E5"/>
+                          <stop offset="100%" stop-color="#7C3AED"/>
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <div class="progress-ring-center">
+                      <span id="plannerProgressPercentText" class="text-primary">30%</span>
+                      <small>Complete</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-8">
+                  <h5 class="fw-bold mb-1">Daily Task Completion</h5>
+                  <p class="text-muted small mb-3">Track your daily to-do items below.</p>
+                  <div class="progress mb-2" style="height: 8px; border-radius: 10px;">
+                    <div class="progress-bar bg-gradient-primary" id="plannerProgressPercentBar"
+                      style="width: 30%; border-radius: 10px; background: linear-gradient(90deg, #4F46E5, #7C3AED);"></div>
+                  </div>
+                  <small class="text-muted fw-semibold" id="plannerProgressText">3 of 10 tasks completed</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Daily Schedule Timeline -->
+            <div class="glow-card">
+              <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0"><i class="fa-solid fa-calendar-check me-2 text-primary"></i>Today's Schedule</h5>
+                <span class="badge bg-success-subtle text-success fw-semibold">AI Generated</span>
+              </div>
+              <div class="planner-schedule-timeline" id="plannerScheduleTimeline">
+                <!-- Default schedule items -->
+                <div class="planner-schedule-item completed">
+                  <div class="planner-schedule-time">08:00 AM – 09:30 AM</div>
+                  <div class="fw-bold">Morning Revision: Data Structures</div>
+                  <p class="small text-muted mb-0">Review trees, graphs and sorting algorithms from your uploaded notes.</p>
+                </div>
+                <div class="planner-schedule-item completed">
+                  <div class="planner-schedule-time">09:30 AM – 10:00 AM</div>
+                  <div class="fw-bold">Short Break & Hydration</div>
+                  <p class="small text-muted mb-0">Step away from the screen, stretch and hydrate yourself.</p>
+                </div>
+                <div class="planner-schedule-item">
+                  <div class="planner-schedule-time">10:00 AM – 11:30 AM</div>
+                  <div class="fw-bold">AI Chat — Concept Deep Dive</div>
+                  <p class="small text-muted mb-0">Ask the AI chatbot to explain difficult OS scheduling concepts.</p>
+                </div>
+                <div class="planner-schedule-item">
+                  <div class="planner-schedule-time">12:00 PM – 01:00 PM</div>
+                  <div class="fw-bold">Quiz Practice: Algorithms</div>
+                  <p class="small text-muted mb-0">Complete a medium-difficulty quiz on time complexity and searching algorithms.</p>
+                </div>
+                <div class="planner-schedule-item">
+                  <div class="planner-schedule-time">03:00 PM – 04:00 PM</div>
+                  <div class="fw-bold">Flashcard Recall Session</div>
+                  <p class="small text-muted mb-0">Run a timed flashcard drill to lock in key definitions and formulas.</p>
+                </div>
+                <div class="planner-schedule-item">
+                  <div class="planner-schedule-time">05:00 PM – 06:00 PM</div>
+                  <div class="fw-bold">Summary Review & Notes</div>
+                  <p class="small text-muted mb-0">Read through AI-generated summaries, highlight important points.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Task Manager -->
+            <div class="glow-card">
+              <h5 class="fw-bold mb-4"><i class="fa-solid fa-list-check me-2 text-primary"></i>Task Manager</h5>
+
+              <!-- Add task input -->
+              <form id="plannerTaskForm" class="task-add-input-group mb-4">
+                <input type="text" class="form-control" id="plannerTaskInput" placeholder="Add a new task and press Enter...">
+                <select class="form-select" id="plannerTaskPriority" style="max-width: 120px;">
+                  <option value="high">🔴 High</option>
+                  <option value="med" selected>🟡 Medium</option>
+                  <option value="low">🟢 Low</option>
+                </select>
+                <button type="submit" class="btn btn-primary fw-semibold px-3">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </form>
+
+              <!-- Task list -->
+              <ul class="list-unstyled mb-0" id="plannerTaskList">
+
+                <li class="task-list-item">
+                  <div class="d-flex align-items-center gap-3">
+                    <input class="form-check-input task-chk-item flex-shrink-0" type="checkbox" id="task1" checked>
+                    <span class="task-priority-dot priority-high"></span>
+                    <label class="form-check-label fw-semibold task-label text-decoration-line-through text-muted" for="task1">Review DS Algorithms Notes</label>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="subject-badge-pill">CS</span>
+                    <button class="card-action-btn delete btn" onclick="this.closest('li').remove(); updateProgress();" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </li>
+
+                <li class="task-list-item">
+                  <div class="d-flex align-items-center gap-3">
+                    <input class="form-check-input task-chk-item flex-shrink-0" type="checkbox" id="task2" checked>
+                    <span class="task-priority-dot priority-high"></span>
+                    <label class="form-check-label fw-semibold task-label text-decoration-line-through text-muted" for="task2">Complete morning quiz</label>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="subject-badge-pill">Quiz</span>
+                    <button class="card-action-btn delete btn" onclick="this.closest('li').remove(); updateProgress();" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </li>
+
+                <li class="task-list-item">
+                  <div class="d-flex align-items-center gap-3">
+                    <input class="form-check-input task-chk-item flex-shrink-0" type="checkbox" id="task3" checked>
+                    <span class="task-priority-dot priority-med"></span>
+                    <label class="form-check-label fw-semibold task-label text-decoration-line-through text-muted" for="task3">Read Chapter 5 - OS Scheduling</label>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="subject-badge-pill">CS</span>
+                    <button class="card-action-btn delete btn" onclick="this.closest('li').remove(); updateProgress();" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </li>
+
+                <li class="task-list-item">
+                  <div class="d-flex align-items-center gap-3">
+                    <input class="form-check-input task-chk-item flex-shrink-0" type="checkbox" id="task4">
+                    <span class="task-priority-dot priority-med"></span>
+                    <label class="form-check-label fw-semibold task-label" for="task4">Run flashcard session on Physics</label>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="subject-badge-pill">Physics</span>
+                    <button class="card-action-btn delete btn" onclick="this.closest('li').remove(); updateProgress();" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </li>
+
+                <li class="task-list-item">
+                  <div class="d-flex align-items-center gap-3">
+                    <input class="form-check-input task-chk-item flex-shrink-0" type="checkbox" id="task5">
+                    <span class="task-priority-dot priority-low"></span>
+                    <label class="form-check-label fw-semibold task-label" for="task5">Watch lecture recordings – DBMS joins</label>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="subject-badge-pill">CS</span>
+                    <button class="card-action-btn delete btn" onclick="this.closest('li').remove(); updateProgress();" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </li>
+
+                <li class="task-list-item">
+                  <div class="d-flex align-items-center gap-3">
+                    <input class="form-check-input task-chk-item flex-shrink-0" type="checkbox" id="task6">
+                    <span class="task-priority-dot priority-low"></span>
+                    <label class="form-check-label fw-semibold task-label" for="task6">Write summary notes on Integration formulas</label>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="subject-badge-pill">Math</span>
+                    <button class="card-action-btn delete btn" onclick="this.closest('li').remove(); updateProgress();" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </li>
+
+                <li class="task-list-item">
+                  <div class="d-flex align-items-center gap-3">
+                    <input class="form-check-input task-chk-item flex-shrink-0" type="checkbox" id="task7">
+                    <span class="task-priority-dot priority-high"></span>
+                    <label class="form-check-label fw-semibold task-label" for="task7">Prepare for tomorrow's AI test prep session</label>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="subject-badge-pill">AI</span>
+                    <button class="card-action-btn delete btn" onclick="this.closest('li').remove(); updateProgress();" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </li>
+
+              </ul>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/subjects.js"></script>
+  <script src="js/planner.js"></script>
+
+  <script>
+    /* Weekly Calendar Generator */
+    function buildWeekCalendar() {
+      const cal = document.getElementById('weekCalendar');
+      const today = new Date();
+      const dow = today.getDay(); // 0=Sun
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - ((dow + 6) % 7));
+
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const eventsMap = { 0: true, 2: true, 4: true }; // Mon, Wed, Fri have events
+
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const isToday = d.toDateString() === today.toDateString();
+        const hasEvent = eventsMap[i];
+        html += `
+          <div class="week-day-col ${isToday ? 'today' : ''}">
+            <div class="week-day-name">${days[i]}</div>
+            <div class="week-day-num">${d.getDate()}</div>
+            ${hasEvent ? '<div class="week-event-dot"></div>' : '<div style="height:10px"></div>'}
+          </div>`;
+      }
+      cal.innerHTML = html;
+
+      // Set week range label
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      document.getElementById('weekRangeLabel').textContent = `${fmt(monday)} – ${fmt(sunday)}`;
+    }
+
+    buildWeekCalendar();
+
+    /* Range slider label */
+    const hoursRange = document.getElementById('plannerHours');
+    const hoursLabel = document.getElementById('plannerHoursLabel');
+    hoursRange.addEventListener('input', () => {
+      hoursLabel.textContent = hoursRange.value + 'h';
+    });
+
+    /* Task checkbox toggle */
+    function bindTaskCheckboxes() {
+      document.querySelectorAll('.task-chk-item').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const label = chk.closest('li').querySelector('.task-label');
+          if (chk.checked) {
+            label.classList.add('text-decoration-line-through', 'text-muted');
+            chk.closest('li').classList.add('done');
+          } else {
+            label.classList.remove('text-decoration-line-through', 'text-muted');
+            chk.closest('li').classList.remove('done');
+          }
+          updateProgress();
+        });
+      });
+    }
+
+    function updateProgress() {
+      const checkboxes = document.querySelectorAll('.task-chk-item');
+      const bar = document.getElementById('plannerProgressPercentBar');
+      const ring = document.getElementById('progressRingCircle');
+      const text = document.getElementById('plannerProgressText');
+      const pctText = document.getElementById('plannerProgressPercentText');
+      const total = checkboxes.length;
+      if (total === 0) return;
+
+      let checked = 0;
+      checkboxes.forEach(c => { if (c.checked) checked++; });
+      const pct = Math.round((checked / total) * 100);
+      const circumference = 289;
+      const offset = circumference - (pct / 100) * circumference;
+
+      if (bar) bar.style.width = pct + '%';
+      if (ring) ring.style.strokeDashoffset = offset;
+      if (text) text.textContent = `${checked} of ${total} tasks completed`;
+      if (pctText) pctText.textContent = pct + '%';
+    }
+
+    /* Add new task */
+    document.getElementById('plannerTaskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('plannerTaskInput');
+      const priority = document.getElementById('plannerTaskPriority').value;
+      const val = input.value.trim();
+      if (!val) return;
+
+      const id = 'tsk_' + Date.now();
+      const prioMap = { high: 'priority-high', med: 'priority-med', low: 'priority-low' };
+      const li = document.createElement('li');
+      li.className = 'task-list-item animate-slide-up';
+      li.innerHTML = `
+        <div class="d-flex align-items-center gap-3">
+          <input class="form-check-input task-chk-item flex-shrink-0" type="checkbox" id="${id}">
+          <span class="task-priority-dot ${prioMap[priority]}"></span>
+          <label class="form-check-label fw-semibold task-label" for="${id}">${val}</label>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="card-action-btn delete btn" onclick="this.closest('li').remove(); updateProgress();" title="Delete"><i class="fa-solid fa-trash"></i></button>
+        </div>`;
+      document.getElementById('plannerTaskList').appendChild(li);
+      bindTaskCheckboxes();
+      updateProgress();
+      input.value = '';
+      window.showToast('Task added!', 'success');
+    });
+
+    bindTaskCheckboxes();
+    updateProgress();
+  </script>
+  <script src="js/components.js"></script>
+</body>
+</html>

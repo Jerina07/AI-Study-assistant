@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual Environment
+.venv/
+
+# Environment
+.env
+backend/.env
+
+# VS Code
+.vscode/
+
+# Zip files
+*.zip
+
+# Uploads
+backend/app/uploads/

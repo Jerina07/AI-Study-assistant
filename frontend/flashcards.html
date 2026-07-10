@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>const t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-bs-theme',t);</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcards - StudySphere AI</title>
+  <meta name="description" content="Interactive AI-powered flashcard study system with 3D flip animations, custom card creation and subject-based filtering.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    /* Flashcard grid layout */
+    .flashcard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Study Mode overlay */
+    .study-mode-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .study-mode-card-wrapper {
+      width: min(480px, 90vw);
+      height: 300px;
+    }
+
+    .study-mode-progress-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-chip {
+      padding: 0.45rem 1.1rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--border-color);
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .filter-chip:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+    .filter-chip.active {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .card-action-btn {
+      background: transparent;
+      border: none;
+      padding: 0.4rem 0.6rem;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+      font-size: 0.9rem;
+    }
+    .card-action-btn:hover { color: var(--color-primary); background: rgba(var(--color-primary-rgb), 0.08); }
+    .card-action-btn.delete:hover { color: var(--color-danger); background: rgba(239, 68, 68, 0.08); }
+    .card-action-btn.fav.active { color: #EF4444; }
+
+    .flashcard-label {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.6;
+    }
+
+    .flashcard-question {
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .flashcard-answer {
+      font-size: 0.95rem;
+      text-align: center;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .subject-tag {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 50px;
+      font-weight: 600;
+    }
+    .subject-tag.cs { background: rgba(79, 70, 229, 0.12); color: var(--color-primary); }
+    .subject-tag.math { background: rgba(6, 182, 212, 0.12); color: var(--color-accent); }
+    .subject-tag.physics { background: rgba(124, 58, 237, 0.12); color: var(--color-secondary); }
+    .subject-tag.chem { background: rgba(16, 185, 129, 0.12); color: #10B981; }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-wrapper">
+
+    <!-- Sidebar Navigation -->
+    
+
+    <!-- Main Container -->
+    <main class="main-content">
+
+      <!-- Top Header -->
+      
+
+      <!-- Content Body -->
+      <div class="content-body animate-fade-in">
+
+        <!-- Page Controls Row -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+          <!-- Subject Filter Chips -->
+          <div class="d-flex flex-wrap gap-2" id="filterChips"></div>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm fw-semibold" id="studyModeBtn">
+              <i class="fa-solid fa-play me-2"></i>Study Mode
+            </button>
+            <button class="btn btn-primary btn-sm fw-semibold" id="createCardBtn" data-bs-toggle="modal" data-bs-target="#createCardModal">
+              <i class="fa-solid fa-plus me-2"></i>Add Card
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Counts -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-6">
+            <div class="glow-card text-center p-3">
+              <h4 class="fw-bold text-primary mb-0" id="totalCardsCount">0</h4>
+              <p class="text-muted small mb-0 fw-semibold">Total Cards</p>
+            </div>
+          </div>
+          <div class="col-6 col-md-6">
+            <div class="glow-card text-center p-3">
+              <h4 class="fw-bold text-warning mb-0" id="favCount">0</h4>
+              <p class="text-muted small mb-0 fw-semibold">Favorites</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Grid -->
+        <div class="flashcard-grid" id="flashcardGrid">
+          <!-- Cards are injected by JS -->
+        </div>
+
+        <!-- Empty state when no cards -->
+        <div class="empty-state d-none" id="emptyState">
+          <i class="fa-solid fa-layer-group fa-3x mb-3 text-muted"></i>
+          <h5 class="fw-bold">No flashcards yet</h5>
+          <p>Create a subject from Study Materials, then add your first card.</p>
+          <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#createCardModal">
+            <i class="fa-solid fa-plus me-2"></i>Create First Card
+          </button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Study Mode Overlay -->
+  <div class="study-mode-overlay d-none" id="studyModeOverlay">
+    <div class="d-flex justify-content-between align-items-center w-100 px-4" style="max-width: 560px;">
+      <span class="study-mode-progress-label text-white">
+        Card <span id="studyCurrentCard">0</span> of <span id="studyTotalCards">0</span>
+      </span>
+      <button class="btn btn-sm btn-outline-light fw-semibold" id="exitStudyModeBtn">
+        <i class="fa-solid fa-xmark me-1"></i>Exit
+      </button>
+    </div>
+
+    <!-- Study Card -->
+    <div class="study-mode-card-wrapper">
+      <div class="flashcard-scene">
+        <div class="flashcard" id="studyCard">
+          <div class="flashcard-face flashcard-front">
+            <span class="flashcard-label">Question</span>
+            <p class="flashcard-question text-primary fw-bold" id="studyQuestion">What is Big-O notation?</p>
+            <small class="text-muted mt-2">Click to flip</small>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <span class="flashcard-label">Answer</span>
+            <p class="flashcard-answer" id="studyAnswer">Big-O notation is a mathematical notation used to describe the upper bound of an algorithm's complexity, expressing how performance scales with input size.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="d-flex gap-3">
+      <button class="btn btn-outline-light px-4" id="studyPrevBtn"><i class="fa-solid fa-chevron-left me-2"></i>Prev</button>
+      <button class="btn btn-outline-warning px-4" id="studyFlipBtn"><i class="fa-solid fa-rotate me-2"></i>Flip</button>
+      <button class="btn btn-outline-light px-4" id="studyNextBtn">Next<i class="fa-solid fa-chevron-right ms-2"></i></button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div style="width: min(480px, 90vw);">
+      <div class="progress" style="height: 6px; border-radius: 10px; background: rgba(255,255,255,0.15);">
+        <div class="progress-bar bg-primary" id="studyProgressBar" style="width: 8.33%; border-radius: 10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Card Modal -->
+  <div class="modal fade" id="createCardModal" tabindex="-1" aria-labelledby="createCardModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0" style="background: var(--bg-surface);">
+        <div class="modal-header border-bottom" style="border-color: var(--border-color) !important;">
+          <h5 class="modal-title fw-bold" id="createCardModalLabel">
+            <i class="fa-solid fa-plus-circle me-2 text-primary"></i>Create New Flashcard
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="createCardForm">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Subject</label>
+              <select class="form-select" id="newCardSubject" required></select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Question (Front)</label>
+              <textarea class="form-control" id="newCardQuestion" rows="3" placeholder="Enter question here..." required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Answer (Back)</label>
+              <textarea class="form-control" id="newCardAnswer" rows="4" placeholder="Enter the answer..." required></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-top" style="border-color: var(--border-color) !important;">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary fw-semibold" id="saveCardBtn">
+            <i class="fa-solid fa-save me-2"></i>Save Card
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Global scripts -->
+  <script src="js/app.js"></script>
+  <script src="js/subjects.js"></script>
+
+  <script>
+    /**
+     * Flashcard data store and engine
+     */
+    const flashcardsDB = [];`r`n`r`n    let currentFilter = 'all';
+    let studyIndex = 0;
+    let studyDeck = [];
+    let isFlipped = false;
+
+    function subjectName(id) {
+      const subject = SubjectStore.getAll().find(item => item.id === id);
+      return subject ? subject.name : 'Unassigned';
+    }
+
+    function renderSubjectControls() {
+      const chips = document.getElementById('filterChips');
+      const subjects = SubjectStore.getAll();
+      chips.innerHTML = [
+        `<button class="filter-chip ${currentFilter === 'all' ? 'active' : ''}" data-filter="all">All</button>`,
+        ...subjects.map(subject => `<button class="filter-chip ${currentFilter === subject.id ? 'active' : ''}" data-filter="${subject.id}">
+          <span class="subject-color-dot" style="background:${subject.color}"></span>${subject.name}
+        </button>`)
+      ].join('');
+      SubjectStore.renderOptions(document.getElementById('newCardSubject'));
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('flashcardGrid');
+      const emptyState = document.getElementById('emptyState');
+      const searchVal = document.getElementById('flashSearchInput').value.toLowerCase();
+
+      let filtered = flashcardsDB.filter(card => {
+        const matchFilter = currentFilter === 'all' || card.subject === currentFilter;
+        const matchSearch = card.question.toLowerCase().includes(searchVal) || card.answer.toLowerCase().includes(searchVal);
+        return matchFilter && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('d-none');
+        return;
+      }
+
+      emptyState.classList.add('d-none');
+
+      grid.innerHTML = filtered.map(card => `
+        <div class="d-flex flex-column gap-2" data-card-id="${card.id}">
+          <div class="flashcard-scene">
+            <div class="flashcard" id="fc_${card.id}">
+              <div class="flashcard-face flashcard-front">
+                <span class="flashcard-label text-primary">Question</span>
+                <button class="flashcard-favorite card-action-btn fav ${card.favorite ? 'active' : ''}" onclick="toggleFavorite(${card.id}, event)" title="Favorite">
+                  <i class="fa-${card.favorite ? 'solid' : 'regular'} fa-heart"></i>
+                </button>
+                <p class="flashcard-question">${card.question}</p>
+                <span class="subject-tag">${subjectName(card.subject)}</span>
+                <small class="text-muted mt-2" style="font-size:0.75rem;"><i class="fa-solid fa-rotate me-1"></i>Click to flip</small>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <span class="flashcard-label">Answer</span>
+                <p class="flashcard-answer">${card.answer}</p>
+                <small class="text-muted mt-2" style="font-size:0.75rem;"><i class="fa-solid fa-rotate me-1"></i>Click to flip back</small>
+              </div>
+            </div>
+          </div>
+          <!-- Actions row below card -->
+          <div class="d-flex justify-content-between align-items-center px-1">
+            <span class="subject-tag">${subjectName(card.subject)}</span>
+            <div class="d-flex gap-1">
+              <button class="card-action-btn fav ${card.favorite ? 'active' : ''}" onclick="toggleFavorite(${card.id}, event)" title="Favorite">
+                <i class="fa-${card.favorite ? 'solid' : 'regular'} fa-heart"></i>
+              </button>
+              <button class="card-action-btn delete" onclick="deleteCard(${card.id})" title="Delete">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Bind flip on click
+      filtered.forEach(card => {
+        const el = document.getElementById(`fc_${card.id}`);
+        if (el) {
+          el.addEventListener('click', function(e) {
+            if (e.target.closest('.card-action-btn')) return;
+            this.classList.toggle('flipped');
+          });
+        }
+      });
+
+      // Update stats
+      document.getElementById('totalCardsCount').textContent = flashcardsDB.length;
+      document.getElementById('favCount').textContent = flashcardsDB.filter(c => c.favorite).length;
+    }
+
+    function toggleFavorite(id, e) {
+      e.stopPropagation();
+      const card = flashcardsDB.find(c => c.id === id);
+      if (card) {
+        card.favorite = !card.favorite;
+        window.showToast(card.favorite ? 'Added to favorites!' : 'Removed from favorites.', card.favorite ? 'success' : 'info');
+        renderCards();
+      }
+    }
+
+    function deleteCard(id) {
+      const idx = flashcardsDB.findIndex(c => c.id === id);
+      if (idx > -1) {
+        flashcardsDB.splice(idx, 1);
+        window.showToast('Flashcard deleted.', 'info');
+        renderCards();
+      }
+    }
+
+    // Filter chips
+    document.getElementById('filterChips').addEventListener('click', e => {
+      const chip = e.target.closest('.filter-chip');
+      if (!chip) return;
+      currentFilter = chip.dataset.filter;
+      renderSubjectControls();
+      renderCards();
+    });
+
+    // Search input
+    document.getElementById('flashSearchInput').addEventListener('input', renderCards);
+
+    // Save card
+    document.getElementById('saveCardBtn').addEventListener('click', () => {
+      const subject = document.getElementById('newCardSubject').value;
+      const question = document.getElementById('newCardQuestion').value.trim();
+      const answer = document.getElementById('newCardAnswer').value.trim();
+
+      if (!subject || !question || !answer) {
+        window.showToast('Please fill in all fields.', 'warning');
+        return;
+      }
+
+      const newCard = {
+        id: Date.now(),
+        subject, question, answer, favorite: false
+      };
+      flashcardsDB.push(newCard);
+      renderCards();
+      window.showToast('Flashcard created successfully!', 'success');
+      document.getElementById('createCardForm').reset();
+      bootstrap.Modal.getInstance(document.getElementById('createCardModal')).hide();
+    });
+
+    // Study Mode
+    document.getElementById('studyModeBtn').addEventListener('click', () => {
+      studyDeck = flashcardsDB.filter(c => currentFilter === 'all' || c.subject === currentFilter);
+      if (studyDeck.length === 0) {
+        window.showToast('No cards to study in this filter!', 'warning');
+        return;
+      }
+      studyIndex = 0;
+      document.getElementById('studyTotalCards').textContent = studyDeck.length;
+      updateStudyCard();
+      document.getElementById('studyModeOverlay').classList.remove('d-none');
+    });
+
+    document.getElementById('exitStudyModeBtn').addEventListener('click', () => {
+      document.getElementById('studyModeOverlay').classList.add('d-none');
+      document.getElementById('studyCard').classList.remove('flipped');
+    });
+
+    document.getElementById('studyCard').addEventListener('click', () => {
+      document.getElementById('studyCard').classList.toggle('flipped');
+    });
+
+    document.getElementById('studyFlipBtn').addEventListener('click', () => {
+      document.getElementById('studyCard').classList.toggle('flipped');
+    });
+
+    document.getElementById('studyPrevBtn').addEventListener('click', () => {
+      if (studyIndex > 0) {
+        studyIndex--;
+        document.getElementById('studyCard').classList.remove('flipped');
+        setTimeout(updateStudyCard, 50);
+      }
+    });
+
+    document.getElementById('studyNextBtn').addEventListener('click', () => {
+      if (studyIndex < studyDeck.length - 1) {
+        studyIndex++;
+        document.getElementById('studyCard').classList.remove('flipped');
+        setTimeout(updateStudyCard, 50);
+      } else {
+        window.showToast('🎉 You\'ve reviewed all cards!', 'success');
+        document.getElementById('studyModeOverlay').classList.add('d-none');
+        document.getElementById('studyCard').classList.remove('flipped');
+      }
+    });
+
+    function updateStudyCard() {
+      const card = studyDeck[studyIndex];
+      document.getElementById('studyCurrentCard').textContent = studyIndex + 1;
+      document.getElementById('studyQuestion').textContent = card.question;
+      document.getElementById('studyAnswer').textContent = card.answer;
+      const pct = ((studyIndex + 1) / studyDeck.length) * 100;
+      document.getElementById('studyProgressBar').style.width = pct + '%';
+    }
+
+    window.addEventListener('subjectsChanged', () => {
+      renderSubjectControls();
+      renderCards();
+    });
+
+    // Initial render
+    renderSubjectControls();
+    renderCards();
+  </script>
+  <script src="js/components.js"></script>
+</body>
+</html>

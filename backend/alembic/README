@@ -1,0 +1,2 @@
+# Initial migration script placeholder.
+# Please run `alembic revision --autogenerate -m "Initial migration"` when the database is running.

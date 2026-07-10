@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>const t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-bs-theme',t);</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - StudySphere AI</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="dashboard-wrapper">
+
+    <!-- Sidebar Navigation -->
+    
+
+    <!-- Main Container -->
+    <main class="main-content">
+      
+      <!-- Top header navbar -->
+      
+
+      <!-- Content body -->
+      <div class="content-body animate-fade-in">
+        
+        <!-- Stats Widgets -->
+        <div class="row g-4 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-widget">
+              <div class="stat-widget-info">
+                <h3 id="userDocsStat">0</h3>
+                <p>Documents</p>
+              </div>
+              <div class="stat-widget-icon bg-primary-soft text-primary">
+                <i class="fa-solid fa-file-lines"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-widget">
+              <div class="stat-widget-info">
+                <h3 id="userQuizzesStat">0</h3>
+                <p>Quizzes Done</p>
+              </div>
+              <div class="stat-widget-icon bg-success-soft text-success">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-widget">
+              <div class="stat-widget-info">
+                <h3 id="userHoursStat">0</h3>
+                <p>Study Hours</p>
+              </div>
+              <div class="stat-widget-icon bg-accent-soft text-accent">
+                <i class="fa-solid fa-clock"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-widget">
+              <div class="stat-widget-info">
+                <h3 id="userStreakStat">0 Days</h3>
+                <p>Streak</p>
+              </div>
+              <div class="stat-widget-icon bg-secondary-soft text-secondary">
+                <i class="fa-solid fa-fire"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="row g-4 mb-4">
+          <div class="col-12">
+            <div class="glow-card p-4">
+              <h5 class="fw-bold mb-3"><i class="fa-solid fa-bolt me-2 text-warning"></i>Quick AI Actions</h5>
+              <div class="row g-3">
+                <div class="col-6 col-md-3">
+                  <div class="p-3 border rounded-3 text-center cursor-pointer quick-action-card bg-light-subtle" data-href="materials.html">
+                    <i class="fa-solid fa-upload fs-3 mb-2 text-primary"></i>
+                    <h6 class="fw-bold m-0 small">Upload Notes</h6>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 border rounded-3 text-center cursor-pointer quick-action-card bg-light-subtle" data-href="chat.html">
+                    <i class="fa-solid fa-comments fs-3 mb-2 text-secondary"></i>
+                    <h6 class="fw-bold m-0 small">Ask Chatbot</h6>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 border rounded-3 text-center cursor-pointer quick-action-card bg-light-subtle" data-href="quiz.html">
+                    <i class="fa-solid fa-brain fs-3 mb-2 text-success"></i>
+                    <h6 class="fw-bold m-0 small">Play Quiz</h6>
+                  </div>
+                </div>
+                <div class="col-6 col-md-3">
+                  <div class="p-3 border rounded-3 text-center cursor-pointer quick-action-card bg-light-subtle" data-href="flashcards.html">
+                    <i class="fa-solid fa-layer-group fs-3 mb-2 text-accent"></i>
+                    <h6 class="fw-bold m-0 small">Flip Cards</h6>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty analytics state -->
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="glow-card h-100">
+              <div class="empty-state">
+                <div class="empty-state-icon"><i class="fa-solid fa-chart-column"></i></div>
+                <h5 class="fw-bold">No study activity yet</h5>
+                <p class="small mb-3">Upload materials, create subjects, and complete study sessions to populate your dashboard.</p>
+                <a href="materials.html" class="btn btn-premium btn-sm">Add Study Material</a>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-lg-4">
+            <div class="glow-card h-100">
+              <div class="empty-state">
+                <div class="empty-state-icon"><i class="fa-solid fa-book-open"></i></div>
+                <h5 class="fw-bold">No subjects yet</h5>
+                <p class="small mb-0">Create your own subjects from Study Materials to organize notes and generated content.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="glow-card">
+              <div class="empty-state py-4">
+                <div class="empty-state-icon"><i class="fa-solid fa-brain"></i></div>
+                <h5 class="fw-bold">No quiz history yet</h5>
+                <p class="small mb-0">Quiz results will appear here after real generation and scoring are connected.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+  <!-- components.js injects sidebar+header and calls all init functions -->
+  <script src="js/components.js"></script>
+</body>
+</html>

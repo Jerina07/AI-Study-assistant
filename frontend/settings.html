@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>const t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-bs-theme',t);</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - StudySphere AI</title>
+  <meta name="description" content="Manage your StudySphere AI profile, preferences, notifications, security and account settings.">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    /* Settings Tab Layout */
+    .settings-tabs-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      position: sticky;
+      top: 90px;
+    }
+    .settings-tab-link {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.8rem 1.1rem;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: all var(--transition-fast);
+    }
+    .settings-tab-link:hover {
+      background: rgba(var(--color-primary-rgb), 0.06);
+      color: var(--color-primary);
+    }
+    .settings-tab-link.active {
+      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(124,58,237,0.12));
+      color: var(--color-primary);
+      border-left: 3px solid var(--color-primary);
+    }
+    .settings-tab-link i {
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Settings Panel */
+    .settings-panel { display: none; }
+    .settings-panel.active { display: block; }
+
+    /* Avatar Upload */
+    .avatar-upload-wrap {
+      position: relative;
+      width: 100px;
+      height: 100px;
+    }
+    .avatar-upload-wrap img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--color-primary);
+    }
+    .avatar-upload-btn {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: white;
+      border: 2px solid var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: all var(--transition-fast);
+    }
+    .avatar-upload-btn:hover { transform: scale(1.1); }
+
+    /* Toggle switches */
+    .form-check-input:checked {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+    .form-switch .form-check-input { width: 2.5em; height: 1.35em; }
+
+    .pref-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .pref-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .pref-row-label .title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .pref-row-label .desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Color theme selector */
+    .theme-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all var(--transition-fast);
+    }
+    .theme-swatch:hover { transform: scale(1.15); }
+    .theme-swatch.selected { border-color: white; box-shadow: 0 0 0 2px var(--color-primary); }
+
+    /* Password strength bar */
+    .pwd-strength-bar {
+      height: 5px;
+      border-radius: 10px;
+      background: var(--border-color);
+      margin-top: 0.5rem;
+      overflow: hidden;
+    }
+    .pwd-strength-fill {
+      height: 100%;
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+
+    /* Danger zone */
+    .danger-zone-card {
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      border-radius: 16px;
+      padding: 1.5rem;
+      background: rgba(239, 68, 68, 0.03);
+    }
+
+    .settings-section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+      color: var(--text-primary);
+    }
+    .settings-section-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    /* Plan badge */
+    .plan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-wrapper">
+
+    <!-- Sidebar Navigation -->
+    
+
+    <!-- Main Container -->
+    <main class="main-content">
+
+      <!-- Top Header -->
+      
+
+      <!-- Content Body -->
+      <div class="content-body animate-fade-in">
+        <div class="row g-4">
+
+          <!-- LEFT: Tab Navigation -->
+          <div class="col-lg-3">
+            <div class="glow-card p-3">
+              <nav class="settings-tabs-nav" id="settingsTabs">
+                <button class="settings-tab-link active" data-tab="profile">
+                  <i class="fa-solid fa-user"></i> Profile
+                </button>
+                <button class="settings-tab-link" data-tab="preferences">
+                  <i class="fa-solid fa-palette"></i> Preferences
+                </button>
+                <button class="settings-tab-link" data-tab="notifications">
+                  <i class="fa-solid fa-bell"></i> Notifications
+                </button>
+                <button class="settings-tab-link" data-tab="study">
+                  <i class="fa-solid fa-book-open"></i> Study Settings
+                </button>
+                <button class="settings-tab-link" data-tab="security">
+                  <i class="fa-solid fa-shield-halved"></i> Security
+                </button>
+                <button class="settings-tab-link" data-tab="account">
+                  <i class="fa-solid fa-circle-user"></i> Account
+                </button>
+              </nav>
+            </div>
+          </div>
+
+          <!-- RIGHT: Panels -->
+          <div class="col-lg-9">
+
+            <!-- PROFILE PANEL -->
+            <div class="settings-panel active glow-card" id="panel-profile">
+              <h2 class="settings-section-title">Profile Settings</h2>
+              <p class="settings-section-desc">Update personal details for this private study workspace.</p>
+
+              <!-- Avatar + name row -->
+              <div class="d-flex align-items-center gap-4 mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+                <div class="avatar-upload-wrap">
+                  <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=256" alt="Profile Photo" id="profileAvatarImg">
+                  <div class="avatar-upload-btn" title="Upload photo">
+                    <i class="fa-solid fa-camera"></i>
+                  </div>
+                </div>
+                <div>
+                  <h5 class="fw-bold mb-1">Student</h5>
+                  <p class="text-muted small mb-0">Personal study workspace</p>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">First Name</label>
+                  <input type="text" class="form-control" value="" id="profileFirstName">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Last Name</label>
+                  <input type="text" class="form-control" value="" id="profileLastName">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Email Address</label>
+                  <input type="email" class="form-control" value="" id="profileEmail">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Phone Number</label>
+                  <input type="tel" class="form-control" value="" id="profilePhone">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Institution</label>
+                  <input type="text" class="form-control" value="" id="profileInstitution">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Field of Study</label>
+                  <select class="form-select" id="profileField">
+                    <option selected>Computer Science Engineering</option>
+                    <option>Electronics Engineering</option>
+                    <option>Mechanical Engineering</option>
+                    <option>Data Science</option>
+                    <option>Mathematics</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold small">Bio</label>
+                  <textarea class="form-control" rows="3" id="profileBio" placeholder="Optional private notes about your learning goals"></textarea>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary fw-semibold px-4" id="saveProfileBtn">
+                  <i class="fa-solid fa-save me-2"></i>Save Changes
+                </button>
+                <button class="btn btn-outline-secondary fw-semibold">Discard</button>
+              </div>
+            </div>
+
+            <!-- PREFERENCES PANEL -->
+            <div class="settings-panel glow-card" id="panel-preferences">
+              <h2 class="settings-section-title">Appearance & Preferences</h2>
+              <p class="settings-section-desc">Customize the look and feel of StudySphere AI.</p>
+
+              <!-- Theme Mode -->
+              <div class="mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+                <div class="fw-bold mb-3">Interface Theme</div>
+                <div class="d-flex gap-3 flex-wrap">
+                  <div class="glow-card p-3 flex-fill text-center cursor-pointer theme-mode-card" data-mode="dark" style="border: 2px solid var(--color-primary); max-width: 160px;">
+                    <i class="fa-solid fa-moon fa-2x text-primary mb-2"></i>
+                    <div class="fw-bold">Dark Mode</div>
+                    <small class="text-muted">Easy on the eyes</small>
+                  </div>
+                  <div class="glow-card p-3 flex-fill text-center cursor-pointer theme-mode-card" data-mode="light" style="max-width: 160px;">
+                    <i class="fa-solid fa-sun fa-2x text-warning mb-2"></i>
+                    <div class="fw-bold">Light Mode</div>
+                    <small class="text-muted">Clean & bright</small>
+                  </div>
+                  <div class="glow-card p-3 flex-fill text-center cursor-pointer theme-mode-card" data-mode="auto" style="max-width: 160px;">
+                    <i class="fa-solid fa-circle-half-stroke fa-2x text-secondary mb-2"></i>
+                    <div class="fw-bold">System Auto</div>
+                    <small class="text-muted">Follows OS setting</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Accent Color -->
+              <div class="mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+                <div class="fw-bold mb-2">Accent Color</div>
+                <div class="d-flex gap-3 align-items-center">
+                  <div class="theme-swatch selected" style="background: linear-gradient(135deg, #4F46E5, #7C3AED);" title="Indigo Purple" data-color="indigo"></div>
+                  <div class="theme-swatch" style="background: linear-gradient(135deg, #06B6D4, #0891B2);" title="Cyan Blue" data-color="cyan"></div>
+                  <div class="theme-swatch" style="background: linear-gradient(135deg, #10B981, #059669);" title="Emerald Green" data-color="emerald"></div>
+                  <div class="theme-swatch" style="background: linear-gradient(135deg, #F59E0B, #D97706);" title="Amber Gold" data-color="amber"></div>
+                  <div class="theme-swatch" style="background: linear-gradient(135deg, #EF4444, #DC2626);" title="Red" data-color="red"></div>
+                  <div class="theme-swatch" style="background: linear-gradient(135deg, #EC4899, #DB2777);" title="Pink" data-color="pink"></div>
+                </div>
+              </div>
+
+              <!-- Language -->
+              <div class="mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+                <div class="fw-bold mb-2">Language & Region</div>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Interface Language</label>
+                    <select class="form-select" id="langSelect">
+                      <option selected>English (US)</option>
+                      <option>English (UK)</option>
+                      <option>Hindi</option>
+                      <option>Spanish</option>
+                      <option>French</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Timezone</label>
+                    <select class="form-select">
+                      <option selected>IST — Asia/Kolkata (UTC+5:30)</option>
+                      <option>UTC — Coordinated Universal Time</option>
+                      <option>EST — Eastern Time (UTC-5)</option>
+                      <option>PST — Pacific Time (UTC-8)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Font size -->
+              <div>
+                <div class="fw-bold mb-2">Font Size</div>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="text-muted small">A</span>
+                  <input type="range" class="form-range flex-grow-1" min="12" max="20" value="15" id="fontSizeRange">
+                  <span class="text-muted fw-bold">A</span>
+                  <span class="badge badge-primary-soft fw-bold" id="fontSizeLabel">15px</span>
+                </div>
+              </div>
+
+
+            </div>
+
+            <!-- NOTIFICATIONS PANEL -->
+            <div class="settings-panel glow-card" id="panel-notifications">
+              <h2 class="settings-section-title">Notification Settings</h2>
+              <p class="settings-section-desc">Choose which notifications you want to receive.</p>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">Study Reminders</div>
+                  <div class="desc">Get reminded when your planned study session starts</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="notif1" checked>
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">Quiz Completion Alerts</div>
+                  <div class="desc">Notify after a quiz finishes with your score</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="notif2" checked>
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">Study Progress Updates</div>
+                  <div class="desc">Pop-up when a study task, quiz, or review session is recorded</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="notif3" checked>
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">Streak Reminders</div>
+                  <div class="desc">Daily reminder to maintain your learning streak</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="notif4" checked>
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">Weekly Summary Report</div>
+                  <div class="desc">Email digest of your weekly study progress on Sundays</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="notif5">
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">AI Chat Responses</div>
+                  <div class="desc">Push notification when long AI analyses are complete</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="notif6" checked>
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">Product Updates & News</div>
+                  <div class="desc">Learn about new features and improvements</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="notif7">
+                </div>
+              </div>
+
+
+            </div>
+
+            <!-- STUDY SETTINGS PANEL -->
+            <div class="settings-panel glow-card" id="panel-study">
+              <h2 class="settings-section-title">Study Settings</h2>
+              <p class="settings-section-desc">Configure your learning preferences and AI behavior.</p>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Default Subject</label>
+                  <select class="form-select" id="defaultSubjectSelect"></select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Quiz Difficulty</label>
+                  <select class="form-select">
+                    <option>Easy</option>
+                    <option selected>Medium</option>
+                    <option>Hard</option>
+                    <option>Adaptive (AI-picked)</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Daily Study Goal (hours)</label>
+                  <input type="number" class="form-control" value="4" min="0.5" max="16" step="0.5">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">AI Response Style</label>
+                  <select class="form-select">
+                    <option>Concise</option>
+                    <option selected>Balanced</option>
+                    <option>Detailed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">Auto-Generate Flashcards from Notes</div>
+                  <div class="desc">Automatically create flashcards when you upload study materials</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" checked>
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">AI Summary on Upload</div>
+                  <div class="desc">Generate an AI summary every time you upload a document</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" checked>
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">Spaced Repetition for Flashcards</div>
+                  <div class="desc">Use scientifically-proven spacing algorithm for flashcard review</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" checked>
+                </div>
+              </div>
+
+              <div class="pref-row">
+                <div class="pref-row-label">
+                  <div class="title">Quiz Timer</div>
+                  <div class="desc">Enable countdown timer during quiz sessions</div>
+                </div>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" checked>
+                </div>
+              </div>
+
+
+            </div>
+
+            <!-- SECURITY PANEL -->
+            <div class="settings-panel glow-card" id="panel-security">
+              <h2 class="settings-section-title">Security & Privacy</h2>
+              <p class="settings-section-desc">Manage your password, login sessions and account security.</p>
+
+              <!-- Change Password -->
+              <div class="mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+                <div class="fw-bold mb-3">Change Password</div>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label fw-semibold small">Current Password</label>
+                    <div class="input-group">
+                      <input type="password" class="form-control" id="currentPwd" placeholder="Enter current password">
+                      <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('currentPwd', this)"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">New Password</label>
+                    <div class="input-group">
+                      <input type="password" class="form-control" id="newPwd" placeholder="New password" oninput="checkPwdStrength(this.value)">
+                      <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('newPwd', this)"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                    <div class="pwd-strength-bar"><div class="pwd-strength-fill" id="pwdStrengthFill"></div></div>
+                    <small class="text-muted" id="pwdStrengthLabel"></small>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Confirm New Password</label>
+                    <div class="input-group">
+                      <input type="password" class="form-control" id="confirmPwd" placeholder="Confirm new password">
+                      <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('confirmPwd', this)"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn btn-primary fw-semibold mt-3 px-4" id="changePwdBtn">
+                  <i class="fa-solid fa-key me-2"></i>Update Password
+                </button>
+              </div>
+
+              <!-- 2FA -->
+              <div class="mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div>
+                    <div class="fw-bold">Two-Factor Authentication</div>
+                    <small class="text-muted">Add an extra layer of security to your account</small>
+                  </div>
+                  <span class="badge bg-danger-subtle text-danger fw-semibold">Not Enabled</span>
+                </div>
+                <button class="btn btn-outline-primary btn-sm fw-semibold mt-2" id="enable2FABtn">
+                  <i class="fa-solid fa-shield-halved me-2"></i>Enable 2FA
+                </button>
+              </div>
+
+              <!-- Active Sessions -->
+              <div>
+                <div class="fw-bold mb-3">Active Sessions</div>
+                <div class="glow-card p-3 mb-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                      <i class="fa-brands fa-chrome fa-2x text-primary"></i>
+                      <div>
+                        <div class="fw-semibold" style="font-size:0.9rem;">Chrome on Windows</div>
+                        <small class="text-muted">192.168.1.45 · <span class="text-success fw-bold">Active now</span></small>
+                      </div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success">Current</span>
+                  </div>
+                </div>
+                <div class="glow-card p-3 mb-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                      <i class="fa-brands fa-safari fa-2x text-secondary"></i>
+                      <div>
+                        <div class="fw-semibold" style="font-size:0.9rem;">Safari on iPhone 14</div>
+                        <small class="text-muted">192.168.1.72 · 2 hours ago</small>
+                      </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger fw-semibold" onclick="window.showToast('Session revoked.', 'info')">Revoke</button>
+                  </div>
+                </div>
+                <button class="btn btn-outline-danger btn-sm fw-semibold mt-2" onclick="window.showToast('All other sessions signed out.', 'success')">
+                  <i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out All Other Sessions
+                </button>
+              </div>
+            </div>
+
+            <!-- ACCOUNT PANEL -->
+            <div class="settings-panel glow-card" id="panel-account">
+              <h2 class="settings-section-title">Account Management</h2>
+              <p class="settings-section-desc">Manage data export and account deletion.</p>
+
+              <!-- Data Export -->
+              <div class="mb-4 pb-4" style="border-bottom: 1px solid var(--border-color);">
+                <div class="fw-bold mb-1">Data Export</div>
+                <p class="text-muted small mb-3">Download a complete copy of your account data including notes, flashcards, quiz history, and progress.</p>
+                <button class="btn btn-outline-secondary fw-semibold btn-sm" onclick="window.showToast('Preparing your data export... You\'ll receive an email shortly.', 'info')">
+                  <i class="fa-solid fa-download me-2"></i>Request Data Export
+                </button>
+              </div>
+
+              <!-- Danger Zone -->
+              <div class="danger-zone-card">
+                <h6 class="fw-bold text-danger mb-1"><i class="fa-solid fa-triangle-exclamation me-2"></i>Danger Zone</h6>
+                <p class="text-muted small mb-3">These actions are permanent and cannot be undone.</p>
+                <div class="d-flex flex-wrap gap-3">
+                  <button class="btn btn-outline-warning btn-sm fw-semibold" onclick="window.showToast('All study data cleared. You can start fresh!', 'warning')">
+                    <i class="fa-solid fa-broom me-2"></i>Clear All Study Data
+                  </button>
+                  <button class="btn btn-outline-danger btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                    <i class="fa-solid fa-trash-can me-2"></i>Delete Account
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Delete Account Confirm Modal -->
+  <div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0" style="background: var(--bg-surface);">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-danger">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Account
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body py-3">
+          <p class="text-muted">This will <strong class="text-danger">permanently delete</strong> your account and all associated data. This action cannot be undone.</p>
+          <label class="form-label fw-semibold small">Type <code>DELETE</code> to confirm</label>
+          <input type="text" class="form-control" id="deleteConfirmInput" placeholder="Type DELETE">
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-danger fw-semibold" id="confirmDeleteBtn">
+            <i class="fa-solid fa-trash-can me-2"></i>Permanently Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/subjects.js"></script>
+
+  <script>
+    /* ---- Tab Switching ---- */
+    if (window.SubjectStore) {
+      SubjectStore.renderOptions(document.getElementById('defaultSubjectSelect'), { placeholder: 'No default subject' });
+      window.addEventListener('subjectsChanged', () => {
+        SubjectStore.renderOptions(document.getElementById('defaultSubjectSelect'), { placeholder: 'No default subject' });
+      });
+    }
+
+    document.getElementById('settingsTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.settings-tab-link');
+      if (!btn) return;
+      document.querySelectorAll('.settings-tab-link').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+
+    /* ---- Theme Mode Cards ---- */
+    document.querySelectorAll('.theme-mode-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.theme-mode-card').forEach(c => c.style.borderColor = 'var(--border-color)');
+        card.style.borderColor = 'var(--color-primary)';
+        if (card.dataset.mode !== 'auto') {
+          // Use window.setTheme so the header toggle icon also syncs
+          if (window.setTheme) {
+            window.setTheme(card.dataset.mode);
+          } else {
+            document.documentElement.setAttribute('data-bs-theme', card.dataset.mode);
+            localStorage.setItem('theme', card.dataset.mode);
+          }
+        }
+        window.showToast(`Theme switched to ${card.dataset.mode} mode!`, 'success');
+      });
+    });
+
+    // Highlight the currently active theme card
+    (function initActiveThemeCard() {
+      const currentTheme = localStorage.getItem('theme') || 'dark';
+      document.querySelectorAll('.theme-mode-card').forEach(c => {
+        c.style.borderColor = c.dataset.mode === currentTheme ? 'var(--color-primary)' : 'var(--border-color)';
+      });
+    })();
+
+    /* ---- Accent Swatches ---- */
+    document.querySelectorAll('.theme-swatch').forEach(s => {
+      s.addEventListener('click', () => {
+        document.querySelectorAll('.theme-swatch').forEach(x => x.classList.remove('selected'));
+        s.classList.add('selected');
+        localStorage.setItem('studySphereAccent', s.dataset.color);
+        window.dispatchEvent(new CustomEvent('settingsChanged'));
+        window.showToast(`Accent color changed to ${s.dataset.color}!`, 'success');
+      });
+    });
+
+    /* ---- Font Size Range ---- */
+    const fontRange = document.getElementById('fontSizeRange');
+    const fontLabel = document.getElementById('fontSizeLabel');
+    if (fontRange) {
+      fontRange.addEventListener('input', () => {
+        fontLabel.textContent = fontRange.value + 'px';
+        localStorage.setItem('studySphereFontSize', fontRange.value);
+        window.dispatchEvent(new CustomEvent('settingsChanged'));
+      });
+    }
+
+    /* ---- Password Strength ---- */
+    function checkPwdStrength(val) {
+      const fill = document.getElementById('pwdStrengthFill');
+      const label = document.getElementById('pwdStrengthLabel');
+      if (!fill) return;
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const levels = [
+        { w: '25%', color: '#EF4444', text: 'Weak' },
+        { w: '50%', color: '#F59E0B', text: 'Fair' },
+        { w: '75%', color: '#06B6D4', text: 'Good' },
+        { w: '100%', color: '#10B981', text: 'Strong' },
+      ];
+      const lvl = levels[Math.max(0, score - 1)] || levels[0];
+      fill.style.width = val.length > 0 ? lvl.w : '0%';
+      fill.style.background = lvl.color;
+      label.textContent = val.length > 0 ? `Strength: ${lvl.text}` : '';
+    }
+    window.checkPwdStrength = checkPwdStrength;
+
+    /* ---- Toggle password visibility ---- */
+    window.togglePwd = function(id, btn) {
+      const inp = document.getElementById(id);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
+      } else {
+        inp.type = 'password';
+        btn.innerHTML = '<i class="fa-regular fa-eye"></i>';
+      }
+    };
+
+    /* ---- Change Password ---- */
+    document.getElementById('changePwdBtn').addEventListener('click', () => {
+      const cur = document.getElementById('currentPwd').value;
+      const nw = document.getElementById('newPwd').value;
+      const conf = document.getElementById('confirmPwd').value;
+      if (!cur || !nw || !conf) { window.showToast('Please fill all password fields.', 'warning'); return; }
+      if (nw !== conf) { window.showToast('New passwords do not match!', 'danger'); return; }
+      if (nw.length < 8) { window.showToast('Password must be at least 8 characters.', 'warning'); return; }
+      window.showToast('Password updated successfully!', 'success');
+      document.getElementById('currentPwd').value = '';
+      document.getElementById('newPwd').value = '';
+      document.getElementById('confirmPwd').value = '';
+      document.getElementById('pwdStrengthFill').style.width = '0%';
+      document.getElementById('pwdStrengthLabel').textContent = '';
+    });
+
+    /* ---- 2FA Enable ---- */
+    document.getElementById('enable2FABtn').addEventListener('click', () => {
+      window.showToast('Two-factor authentication setup initiated. Check your email.', 'info');
+    });
+
+    /* ---- Save buttons ---- */
+    ['saveProfileBtn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', () => window.showToast('Profile saved successfully!', 'success'));
+    });
+    
+    // Auto-save logic for checkboxes and selects
+    document.querySelectorAll('#panel-preferences select, #panel-notifications input[type="checkbox"], #panel-study select, #panel-study input[type="checkbox"]').forEach(el => {
+      el.addEventListener('change', () => {
+        window.showToast('Preference updated!', 'success');
+      });
+    });
+
+    /* ---- Delete Account Confirm ---- */
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+      const val = document.getElementById('deleteConfirmInput').value;
+      if (val === 'DELETE') {
+        window.showToast('Account scheduled for deletion. Goodbye!', 'danger');
+        bootstrap.Modal.getInstance(document.getElementById('deleteAccountModal')).hide();
+      } else {
+        window.showToast('Please type DELETE exactly to confirm.', 'warning');
+      }
+    });
+  </script>
+  <script src="js/components.js"></script>
+</body>
+</html>

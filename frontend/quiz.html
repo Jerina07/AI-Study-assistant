@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>const t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-bs-theme',t);</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Arena - StudySphere AI</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="dashboard-wrapper">
+    <!-- Sidebar Navigation -->
+    
+
+    <!-- Main Container -->
+    <main class="main-content">
+      <!-- Top header navbar -->
+      
+
+      <!-- Content body -->
+      <div class="content-body animate-fade-in">
+        
+        <!-- QUIZ SETUP CONTAINER -->
+        <div class="row justify-content-center" id="quizSetupContainer">
+          <div class="col-lg-7">
+            <div class="glow-card p-4">
+              <h4 class="fw-bold text-center mb-4"><i class="fa-solid fa-gear me-2 text-primary"></i>Generate New Quiz</h4>
+              
+              <form id="quizSetupForm">
+                <!-- Topic input -->
+                <div class="mb-3">
+                  <label for="quizTopic" class="form-label fw-bold">Topic</label>
+                  <input type="text" class="form-control border-secondary-subtle" id="quizTopic" placeholder="e.g., Python Basics, World War II" required>
+                </div>
+
+                <!-- Difficulty selection -->
+                <div class="mb-3">
+                  <label for="quizDifficulty" class="form-label fw-bold">Difficulty Level</label>
+                  <select class="form-select border-secondary-subtle" id="quizDifficulty">
+                    <option value="easy">Easy (Fundamentals)</option>
+                    <option value="medium" selected>Medium (Standard Questions)</option>
+                    <option value="hard">Hard (Advanced Modules)</option>
+                  </select>
+                </div>
+
+                <!-- Number of Questions -->
+                <div class="mb-4">
+                  <label for="quizCount" class="form-label fw-bold">Number of Questions</label>
+                  <select class="form-select border-secondary-subtle" id="quizCount">
+                    <option value="2">2 Questions (Express Quiz)</option>
+                    <option value="5" selected>5 Questions (Standard)</option>
+                    <option value="10">10 Questions (Deep Assessment)</option>
+                  </select>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-premium w-100 py-3" id="startQuizBtn">
+                  Generate and Start Quiz <i class="fa-solid fa-bolt ms-1"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE QUIZ PANEL CONTAINER -->
+        <div class="row justify-content-center d-none" id="quizActiveContainer">
+          <div class="col-lg-8">
+            <div class="glow-card p-4">
+              <!-- Header with indicators -->
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge badge-primary-soft fs-6">Question <span id="quizCurrentIndex">1</span>/<span id="quizTotalCount">5</span></span>
+                
+                <!-- Timer display -->
+                <div class="d-flex align-items-center gap-2">
+                  <i class="fa-regular fa-clock fs-5"></i>
+                  <span class="fw-bold fs-5" id="quizTimerText">0:00</span>
+                </div>
+              </div>
+
+              <!-- Time remaining progress bar -->
+              <div class="progress mb-4" style="height: 6px;">
+                <div class="progress-bar bg-primary" role="progressbar" id="quizTimerProgress" style="width: 100%;"></div>
+              </div>
+
+              <!-- Main question slot -->
+              <div id="activeQuestionWrapper" class="mb-4">
+                <!-- Dynamically drawn question card -->
+              </div>
+
+              <!-- Bottom progress index bar -->
+              <div class="progress mb-4" style="height: 4px;">
+                <div class="progress-bar bg-success" role="progressbar" id="quizActiveProgress" style="width: 20%;"></div>
+              </div>
+
+              <!-- Actions row -->
+              <div class="d-flex justify-content-between">
+                <button class="btn btn-premium-outline px-4" id="quizPrevBtn"><i class="fa-solid fa-arrow-left me-2"></i> Previous</button>
+                <button class="btn btn-primary px-4" id="quizNextBtn">Next <i class="fa-solid fa-arrow-right ms-2"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULTS / REVIEW CONTAINER -->
+        <div class="row justify-content-center d-none" id="quizResultsContainer">
+          <div class="col-lg-8">
+            <div class="glow-card p-4 text-center">
+              <h3 class="fw-bold mb-4">Quiz Completed!</h3>
+              
+              <!-- Circular graphic accuracy tracker -->
+              <div class="results-circle-container mb-4">
+                <div class="results-circle-progress">
+                  <div class="results-circle-inner">
+                    <span class="display-4 fw-bold" id="resultsPercentage">0%</span>
+                    <span class="text-muted small">Score Accuracy</span>
+                  </div>
+                </div>
+              </div>
+
+              <h5 class="fw-bold mb-2" id="resultsScoreText">You got 0 out of 0 questions correct.</h5>
+              <p class="text-secondary small mb-4">XP and achievements stats have been updated in your profile streak tracker.</p>
+
+              <!-- Correctness analysis detail list -->
+              <div class="text-start mb-4">
+                <h6 class="fw-bold mb-3 border-bottom pb-2"><i class="fa-solid fa-list-check me-2 text-primary"></i>Answers Review</h6>
+                <div id="quizAnswersReview">
+                  <!-- Dynamically mapped answers details -->
+                </div>
+              </div>
+
+              <div class="d-flex gap-3 justify-content-center">
+                <button class="btn btn-premium px-4" onclick="resetQuiz()">Attempt Another Quiz</button>
+                <a href="dashboard.html" class="btn btn-premium-outline px-4">Back to Dashboard</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Custom radial circle visual styling -->
+  <style>
+    .results-circle-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .results-circle-progress {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: conic-gradient(var(--color-primary) 0%, var(--border-color) 0% 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.3s;
+    }
+    .results-circle-inner {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .quiz-option-item {
+      transition: all var(--transition-fast);
+    }
+    .quiz-option-item:hover {
+      border-color: var(--color-primary) !important;
+      background: rgba(var(--color-primary-rgb), 0.03);
+    }
+  </style>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/subjects.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/components.js"></script>
+</body>
+</html>
