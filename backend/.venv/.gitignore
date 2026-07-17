@@ -1,24 +1,14 @@
+# Environment secrets - never commit these
+.env
+*.env
+backend/.env
+
 # Python
 __pycache__/
 *.pyc
-*.pyo
-
-# Virtual Environment
 .venv/
-backend/.venv/
+venv/
 
-# Environment variables
-.env
-backend/.env
-
-# VS Code
+# Editor/OS junk
 .vscode/
-
-# Zip files
-*.zip
-
-# Database
-*.db
-
-# Logs
-*.log
+.DS_Store

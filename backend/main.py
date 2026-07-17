@@ -1,9 +1,8 @@
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
-import os
+
 
 from app.database.database import Base, engine
 import app.models
@@ -46,5 +45,3 @@ app.include_router(chat_router, prefix="/api/v1/chat", tags=["Chat"])
 app.include_router(quiz_router, prefix="/api/v1/quiz", tags=["Quiz"])
 app.include_router(summaries_router, prefix="/api/v1/summaries", tags=["Summaries"])
 
-frontend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend")
-app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
